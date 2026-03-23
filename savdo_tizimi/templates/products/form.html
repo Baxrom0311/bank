@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}{% if product %}Tahrirlash{% else %}Yangi mahsulot{% endif %}{% endblock %}
+{% block page_title %}{% if product %}{{ product.name }}{% else %}Yangi mahsulot{% endif %}{% endblock %}
+{% block nav_products %}active{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'product-list' %}" class="topbar-btn"><i class="bi bi-arrow-left"></i></a>
+{% endblock %}
+{% block content %}
+<div style="max-width:560px">
+  <div class="card-dark">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label-dark">Nomi *</label>
+        <input type="text" name="name" class="form-dark" required value="{{ product.name|default:'' }}">
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label-dark">SKU *</label>
+          <input type="text" name="sku" class="form-dark" required value="{{ product.sku|default:'' }}">
+        </div>
+        <div class="col-6">
+          <label class="form-label-dark">Kategoriya</label>
+          <select name="category" class="form-dark">
+            <option value="">—</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label-dark">Narxi (so'm) *</label>
+          <input type="number" name="price" class="form-dark" required value="{{ product.price|default:'' }}">
+        </div>
+        <div class="col-3">
+          <label class="form-label-dark">Qoldiq</label>
+          <input type="number" name="stock" class="form-dark" value="{{ product.stock|default:0 }}">
+        </div>
+        <div class="col-3">
+          <label class="form-label-dark">Birlik</label>
+          <select name="unit" class="form-dark">
+            {% for val, label in unit_choices %}
+            <option value="{{ val }}" {% if product.unit == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      {% if product %}
+      <div class="mb-3">
+        <label class="d-flex align-items-center gap-2" style="cursor:pointer;font-size:13px;color:var(--text2)">
+          <input type="checkbox" name="is_active" {% if product.is_active %}checked{% endif %}>
+          Faol
+        </label>
+      </div>
+      {% endif %}
+      <button type="submit" class="btn-accent">
+        <i class="bi bi-check-lg"></i> Saqlash
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

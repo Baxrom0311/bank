@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Hisobotlar{% endblock %}
+{% block page_title %}Hisobotlar va tahlil{% endblock %}
+{% block nav_reports %}active{% endblock %}
+
+{% block extra_css %}
+.report-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; margin-bottom:24px; }
+.period-btn { padding:6px 14px; border-radius:8px; font-size:12px; font-weight:500; border:1px solid var(--border2); background:transparent; color:var(--text2); cursor:pointer; font-family:inherit; transition:all .15s; text-decoration:none; display:inline-block; }
+.period-btn.active,.period-btn:hover { background:var(--accent2); border-color:transparent; color:#fff; }
+.bar-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.bar-label { font-size:12.5px; color:var(--text2); min-width:130px; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bar-track { flex:1; height:8px; background:var(--bg3); border-radius:10px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:10px; transition:width .6s cubic-bezier(.4,0,.2,1); }
+.bar-val { font-size:12px; color:var(--text3); font-family:'DM Mono',monospace; min-width:72px; text-align:right; }
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4 flex-wrap">
+  <span style="font-size:12px;color:var(--text3)">Davr:</span>
+  {% for d,lbl in periods %}
+  <a href="?days={{ d }}" class="period-btn {% if current_days == d %}active{% endif %}">{{ lbl }}</a>
+  {% endfor %}
+</div>
+
+<!-- KPI -->
+<div class="report-grid">
+  <div class="card-dark">
+    <div class="card-label">Jami daromad</div>
+    <div class="card-value" style="color:var(--green)">{{ summary.revenue|floatformat:0 }} <span style="font-size:16px">so'm</span></div>
+    <div style="font-size:12px;color:var(--text2);margin-top:6px">{{ summary.completed }} ta tugallangan buyurtma</div>
+  </div>
+  <div class="card-dark">
+    <div class="card-label">O'rtacha buyurtma</div>
+    <div class="card-value">{{ summary.avg_order|floatformat:0 }} <span style="font-size:16px">so'm</span></div>
+    <div style="font-size:12px;color:var(--text2);margin-top:6px">{{ summary.total_orders }} ta jami buyurtma</div>
+  </div>
+  <div class="card-dark">
+    <div class="card-label">To'lov holati</div>
+    <div class="d-flex gap-2 flex-wrap mt-2">
+      <span class="badge-status badge-unpaid">To'lanmagan: {{ summary.unpaid }}</span>
+      <span class="badge-status badge-partial">Qisman: {{ summary.partial }}</span>
+      <span class="badge-status badge-paid">To'liq: {{ summary.paid }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <!-- Top mahsulotlar -->
+  <div class="col-12 col-lg-6">
+    <div class="card-dark h-100">
+      <div style="font-size:13px;font-weight:600;margin-bottom:16px">
+        <i class="bi bi-trophy me-2" style="color:var(--amber)"></i> Eng ko'p sotilgan mahsulotlar
+      </div>
+      {% for p in top_products %}
+      <div class="bar-row">
+        <div class="bar-label" title="{{ p.name }}">{{ p.name }}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:{{ p.pct }}%;background:var(--accent)"></div></div>
+        <div class="bar-val">{{ p.qty }} ta</div>
+      </div>
+      {% empty %}<div style="color:var(--text3);font-size:13px">Ma'lumot yo'q</div>{% endfor %}
+    </div>
+  </div>
+
+  <!-- Top mijozlar -->
+  <div class="col-12 col-lg-6">
+    <div class="card-dark h-100">
+      <div style="font-size:13px;font-weight:600;margin-bottom:16px">
+        <i class="bi bi-star me-2" style="color:var(--purple)"></i> Eng faol mijozlar
+      </div>
+      {% for c in top_customers %}
+      <div class="bar-row">
+        <div class="bar-label">{{ c.name }}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:{{ c.pct }}%;background:var(--purple)"></div></div>
+        <div class="bar-val">{{ c.spent|floatformat:0 }}</div>
+      </div>
+      {% empty %}<div style="color:var(--text3);font-size:13px">Ma'lumot yo'q</div>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Kunlik bar chart -->
+  <div class="col-12 col-lg-8">
+    <div class="card-dark">
+      <div style="font-size:13px;font-weight:600;margin-bottom:16px">
+        <i class="bi bi-bar-chart-line me-2" style="color:var(--accent)"></i> Kunlik savdo (oxirgi 14 kun)
+      </div>
+      <div id="dailyChart" style="height:140px;display:flex;align-items:flex-end;gap:4px;padding-bottom:4px"></div>
+      <div id="dailyLabels" style="display:flex;gap:4px;margin-top:6px"></div>
+    </div>
+  </div>
+
+  <!-- Qoldiq holati -->
+  <div class="col-12 col-lg-4">
+    <div class="card-dark">
+      <div style="font-size:13px;font-weight:600;margin-bottom:16px">
+        <i class="bi bi-boxes me-2" style="color:var(--green)"></i> Qoldiq holati
+      </div>
+      {% for row in stock_stats %}
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span style="font-size:12.5px;color:var(--text2)">{{ row.label }}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:{{ row.color }}">{{ row.count }} ta</span>
+      </div>
+      {% endfor %}
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px">
+        <a href="{% url 'product-list' %}" style="font-size:12px;color:var(--accent);text-decoration:none">
+          Mahsulotlar ro'yxati <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const daily = {{ daily_data|safe }};
+const maxAmt = Math.max(...daily.map(d => d.amount), 1);
+const chartEl = document.getElementById('dailyChart');
+const labelEl = document.getElementById('dailyLabels');
+
+daily.forEach((d, i) => {
+  const isToday = i === daily.length - 1;
+  const pct = Math.max((d.amount / maxAmt) * 100, 2);
+  const bar = document.createElement('div');
+  bar.style.cssText = `flex:1;border-radius:4px 4px 0 0;min-width:8px;height:${pct}%;background:${isToday ? 'var(--accent)' : 'rgba(108,143,255,.28)'};cursor:default;transition:background .15s`;
+  bar.title = `${d.date}: ${Number(d.amount).toLocaleString()} so'm`;
+  bar.onmouseenter = () => { if (!isToday) bar.style.background = 'rgba(108,143,255,.5)'; };
+  bar.onmouseleave = () => { if (!isToday) bar.style.background = 'rgba(108,143,255,.28)'; };
+  chartEl.appendChild(bar);
+
+  const lbl = document.createElement('div');
+  lbl.style.cssText = 'flex:1;font-size:10px;color:var(--text3);text-align:center;min-width:8px';
+  lbl.textContent = d.label;
+  labelEl.appendChild(lbl);
+});
+</script>
+{% endblock %}

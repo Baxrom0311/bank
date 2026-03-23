@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Mijozlar{% endblock %}
+{% block page_title %}Mijozlar{% endblock %}
+{% block nav_customers %}active{% endblock %}
+
+{% block topbar_actions %}
+  {% if user.is_admin or user.is_seller %}
+  <a href="{% url 'customer-create' %}" class="topbar-btn primary">
+    <i class="bi bi-plus-lg"></i> Yangi
+  </a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 flex-wrap mb-3 align-items-center">
+  <form method="get" class="d-flex gap-2 align-items-center">
+    <input type="text" name="q" value="{{ request.GET.q }}"
+           placeholder="Ism yoki telefon..." class="form-dark" style="width:240px">
+    <button type="submit" class="btn-accent"><i class="bi bi-search"></i></button>
+    {% if request.GET.q %}
+      <a href="{% url 'customer-list' %}" class="btn-ghost">Tozalash</a>
+    {% endif %}
+  </form>
+  <span style="margin-left:auto;font-size:12px;color:var(--text3)">
+    {{ page_obj.paginator.count }} ta mijoz
+  </span>
+</div>
+
+<div class="card-dark" style="padding:0;overflow:hidden">
+  <table class="table-dark-custom">
+    <thead>
+      <tr>
+        <th>Mijoz</th>
+        <th>Telefon</th>
+        <th>Email</th>
+        <th style="text-align:center">Buyurtmalar</th>
+        <th style="text-align:right">Jami xarid</th>
+        <th>Ro'yxatga olingan</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in page_obj %}
+      <tr>
+        <td>
+          <div style="font-weight:500">{{ c.full_name }}</div>
+          {% if c.address %}
+          <div style="font-size:11px;color:var(--text3)">
+            <i class="bi bi-geo-alt"></i> {{ c.address|truncatechars:30 }}
+          </div>
+          {% endif %}
+        </td>
+        <td style="font-family:'DM Mono',monospace;font-size:13px">{{ c.phone }}</td>
+        <td style="font-size:12px;color:var(--text2)">{{ c.email|default:"—" }}</td>
+        <td style="text-align:center">
+          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500">
+            {{ c.order_count }}
+          </span>
+        </td>
+        <td style="text-align:right;font-family:'DM Mono',monospace;font-size:13px;
+                   color:{% if c.completed_spent > 0 %}var(--green){% else %}var(--text3){% endif %}">
+          {% if c.completed_spent > 0 %}
+            {{ c.completed_spent|floatformat:0 }} so'm
+          {% else %}—{% endif %}
+        </td>
+        <td style="font-size:12px;color:var(--text3)">{{ c.created_at|date:"d.m.Y" }}</td>
+        <td>
+          <div class="d-flex gap-2">
+            <a href="{% url 'customer-detail' c.pk %}"
+               style="color:var(--text3);font-size:14px" title="Ko'rish">
+              <i class="bi bi-eye"></i>
+            </a>
+            {% if user.is_admin or user.is_seller %}
+            <a href="{% url 'customer-edit' c.pk %}"
+               style="color:var(--text3);font-size:14px" title="Tahrirlash">
+              <i class="bi bi-pencil"></i>
+            </a>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" style="text-align:center;color:var(--text3);padding:48px">
+          <i class="bi bi-people" style="font-size:28px;display:block;margin-bottom:8px"></i>
+          Mijozlar topilmadi
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if page_obj.has_other_pages %}
+  <div class="d-flex justify-content-center gap-2 p-3"
+       style="border-top:1px solid var(--border)">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+         class="btn-ghost" style="padding:5px 12px">
+        <i class="bi bi-chevron-left"></i>
+      </a>
+    {% endif %}
+    <span style="font-size:13px;color:var(--text2);align-self:center">
+      {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+         class="btn-ghost" style="padding:5px 12px">
+        <i class="bi bi-chevron-right"></i>
+      </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

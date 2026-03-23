@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirish — Savdo Tizimi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f7fc; --bg2: #ffffff; --bg3: #f5f8fc;
+      --border: #d9e2ef; --border2: #c6d4e5;
+      --text: #182335; --text2: #4c5f77; --text3: #7a8aa2;
+      --accent: #356dff; --accent2: #2554da; --red: #d92d20;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(53,109,255,.10), transparent 26%),
+        radial-gradient(circle at bottom right, rgba(37,84,218,.08), transparent 24%),
+        linear-gradient(180deg, #f9fbfe 0%, var(--bg) 100%);
+      color: var(--text); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 40px; width: 380px;
+      box-shadow: 0 24px 56px rgba(15, 23, 42, .10);
+    }
+    .logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+    .logo-icon {
+      width: 44px; height: 44px; background: var(--accent2);
+      border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 20px; font-weight: 700; color: #fff;
+    }
+    .logo-title { font-size: 18px; font-weight: 600; }
+    .logo-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+    label {
+      display: block; font-size: 12px; font-weight: 500;
+      color: var(--text2); margin-bottom: 6px;
+    }
+    input {
+      width: 100%; background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); font-size: 14px;
+      font-family: inherit; padding: 10px 14px; outline: none;
+      transition: border-color .2s; margin-bottom: 16px;
+    }
+    input::placeholder { color: var(--text3); }
+    input:focus { border-color: var(--accent); }
+    .btn-login {
+      width: 100%; background: var(--accent2); color: #fff;
+      border: none; border-radius: 10px; padding: 12px;
+      font-size: 14px; font-weight: 600; font-family: inherit;
+      cursor: pointer; transition: background .15s; margin-top: 4px;
+    }
+    .btn-login:hover { background: var(--accent); }
+    .error-msg {
+      background: rgba(217,45,32,.08); border: 1px solid rgba(217,45,32,.18);
+      border-radius: 8px; padding: 10px 14px; font-size: 13px;
+      color: var(--red); margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="logo-row">
+      <div class="logo-icon">S</div>
+      <div>
+        <div class="logo-title">Savdo Tizimi</div>
+        <div class="logo-sub">Boshqaruv tizimi</div>
+      </div>
+    </div>
+
+    {% if form.errors %}
+    <div class="error-msg">Login yoki parol noto'g'ri.</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <label>Foydalanuvchi nomi</label>
+      <input type="text" name="username" autofocus placeholder="admin">
+      <label>Parol</label>
+      <input type="password" name="password" placeholder="••••••••">
+      <button type="submit" class="btn-login">Kirish</button>
+    </form>
+  </div>
+</body>
+</html>

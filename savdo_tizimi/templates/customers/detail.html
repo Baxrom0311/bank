@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+{% block page_title %}{{ customer.full_name }}{% endblock %}
+{% block nav_customers %}active{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'customer-list' %}" class="topbar-btn"><i class="bi bi-arrow-left"></i></a>
+  {% if user.is_admin or user.is_seller %}
+  <a href="{% url 'customer-edit' customer.pk %}" class="topbar-btn primary">
+    <i class="bi bi-pencil"></i> Tahrirlash
+  </a>
+  {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+.stat-chip {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 18px; text-align:center;
+}
+.stat-chip .val {
+  font-family: 'DM Mono', monospace; font-size: 22px;
+  font-weight: 600; color: var(--text);
+}
+.stat-chip .lbl {
+  font-size: 11px; color: var(--text3);
+  text-transform: uppercase; letter-spacing: .07em;
+  margin-top: 3px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <!-- Chap ustun -->
+  <div class="col-12 col-lg-4">
+
+    <!-- Mijoz kartochkasi -->
+    <div class="card-dark mb-3">
+      <div style="text-align:center;padding:12px 0 20px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--accent2);
+                    display:flex;align-items:center;justify-content:center;
+                    margin:0 auto 12px;font-size:26px;font-weight:600;color:#fff">
+          {{ customer.full_name|first|upper }}
+        </div>
+        <div style="font-size:18px;font-weight:600">{{ customer.full_name }}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px">
+          Mijoz #{{ customer.id }}
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:16px">
+        <div class="d-flex align-items-center gap-2 mb-2" style="font-size:13px">
+          <i class="bi bi-telephone" style="color:var(--text3);width:16px"></i>
+          <span>{{ customer.phone }}</span>
+        </div>
+        {% if customer.email %}
+        <div class="d-flex align-items-center gap-2 mb-2" style="font-size:13px">
+          <i class="bi bi-envelope" style="color:var(--text3);width:16px"></i>
+          <span>{{ customer.email }}</span>
+        </div>
+        {% endif %}
+        {% if customer.address %}
+        <div class="d-flex align-items-start gap-2 mb-2" style="font-size:13px">
+          <i class="bi bi-geo-alt" style="color:var(--text3);width:16px;margin-top:2px"></i>
+          <span style="color:var(--text2)">{{ customer.address }}</span>
+        </div>
+        {% endif %}
+        {% if customer.note %}
+        <div class="d-flex align-items-start gap-2" style="font-size:13px">
+          <i class="bi bi-chat-text" style="color:var(--text3);width:16px;margin-top:2px"></i>
+          <span style="color:var(--text2)">{{ customer.note }}</span>
+        </div>
+        {% endif %}
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:14px;padding-top:12px;
+                  border-top:1px solid var(--border)">
+        Ro'yxatga olingan: {{ customer.created_at|date:"d.m.Y H:i" }}
+      </div>
+    </div>
+
+    <!-- Statistika -->
+    <div class="row g-2 mb-3">
+      <div class="col-6">
+        <div class="stat-chip">
+          <div class="val">{{ order_count }}</div>
+          <div class="lbl">Buyurtma</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="stat-chip">
+          <div class="val" style="color:var(--green)">{{ completed_count }}</div>
+          <div class="lbl">Tugallangan</div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="stat-chip">
+          <div class="val" style="color:var(--green)">
+            {{ total_spent|floatformat:0 }} <span style="font-size:14px">so'm</span>
+          </div>
+          <div class="lbl">Jami xarid summasi</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Yangi buyurtma tugmasi -->
+    {% if user.is_admin or user.is_seller %}
+    <a href="{% url 'order-create' %}?customer={{ customer.pk }}"
+       class="btn-accent" style="width:100%;justify-content:center;padding:11px">
+      <i class="bi bi-plus-lg"></i> Yangi buyurtma
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- O'ng ustun: buyurtmalar tarixi -->
+  <div class="col-12 col-lg-8">
+    <div class="card-dark" style="padding:0;overflow:hidden">
+      <div style="padding:18px 24px;border-bottom:1px solid var(--border);
+                  font-size:13px;font-weight:600">
+        Buyurtmalar tarixi
+      </div>
+      <table class="table-dark-custom">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Mahsulotlar</th>
+            <th>Summa</th>
+            <th>Holati</th>
+            <th>To'lov</th>
+            <th>Sana</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td style="font-family:'DM Mono',monospace;color:var(--text3);
+                       font-size:12px">#{{ order.id }}</td>
+            <td style="color:var(--text2)">{{ order.items.count }} ta</td>
+            <td style="font-family:'DM Mono',monospace;font-weight:500;
+                       color:var(--green)">
+              {{ order.total_amount|floatformat:0 }} so'm
+            </td>
+            <td><span class="badge-status badge-{{ order.status }}">
+              {{ order.get_status_display }}</span>
+            </td>
+            <td><span class="badge-status badge-{{ order.payment_status }}">
+              {{ order.get_payment_status_display }}</span>
+            </td>
+            <td style="font-size:12px;color:var(--text3)">
+              {{ order.created_at|date:"d.m.Y" }}
+            </td>
+            <td>
+              <a href="{% url 'order-detail' order.pk %}"
+                 style="color:var(--text3);font-size:13px">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" style="text-align:center;color:var(--text3);padding:40px">
+              Hali buyurtmalar yo'q
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Savdo Tizimi{% endblock %}</title>
+
+  <!-- Google Fonts: DM Sans + DM Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    /* ─── Design tokens ─────────────────────────────────── */
+    :root {
+      color-scheme: light;
+      --bg:         #f3f7fc;
+      --bg2:        #ffffff;
+      --bg3:        #f5f8fc;
+      --border:     #d9e2ef;
+      --border2:    #c6d4e5;
+      --text:       #182335;
+      --text2:      #4c5f77;
+      --text3:      #7a8aa2;
+      --accent:     #356dff;
+      --accent2:    #2554da;
+      --green:      #178a52;
+      --amber:      #c78217;
+      --red:        #d92d20;
+      --purple:     #9b59f7;
+      --sidebar-w:  240px;
+      --radius:     10px;
+      --radius-lg:  16px;
+    }
+
+    /* ─── Base ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      background:
+        radial-gradient(circle at top left, rgba(53,109,255,.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(23,138,82,.06), transparent 22%),
+        linear-gradient(180deg, #f9fbfe 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ─── Sidebar ────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      box-shadow: 18px 0 34px rgba(15, 23, 42, .05);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 100;
+      transition: transform .25s;
+    }
+    .sidebar-logo {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo .logo-mark {
+      width: 32px; height: 32px;
+      background: var(--accent2);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 600; color: #fff;
+      flex-shrink: 0;
+    }
+    .sidebar-logo .logo-text {
+      font-size: 13px; font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .sidebar-logo .logo-sub {
+      font-size: 11px; color: var(--text3); margin-top: 1px;
+    }
+
+    .nav-section {
+      padding: 16px 12px 4px;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--text3);
+    }
+    .sidebar-nav { flex: 1; padding: 8px 0; overflow-y: auto; }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 16px;
+      border-radius: var(--radius);
+      margin: 1px 8px;
+      color: var(--text2);
+      font-size: 13.5px; font-weight: 400;
+      text-decoration: none;
+      transition: background .15s, color .15s;
+    }
+    .nav-link i { font-size: 15px; flex-shrink: 0; opacity: .8; }
+    .nav-link:hover { background: var(--bg3); color: var(--text); }
+    .nav-link.active {
+      background: rgba(53,109,255,.10);
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .nav-link.active i { opacity: 1; }
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(53,109,255,.12);
+      color: var(--accent);
+      font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 20px;
+    }
+    .nav-hint {
+      margin: 10px 16px 4px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text2);
+    }
+    .nav-hint strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12px;
+    }
+
+    .sidebar-user {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: #fff;
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 13px; font-weight: 500; }
+    .user-role { font-size: 11px; color: var(--text3); }
+    .logout-btn {
+      margin-left: auto; color: var(--text3);
+      background: none; border: none; cursor: pointer;
+      font-size: 15px; padding: 4px;
+      transition: color .15s;
+    }
+    .logout-btn:hover { color: var(--red); }
+
+    /* ─── Main layout ────────────────────────────────────── */
+    .main-wrap {
+      margin-left: var(--sidebar-w);
+      flex: 1; display: flex; flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ─── Topbar ─────────────────────────────────────────── */
+    .topbar {
+      height: 60px;
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .04);
+      display: flex; align-items: center;
+      padding: 0 28px;
+      position: sticky; top: 0; z-index: 50;
+      gap: 16px;
+    }
+    .topbar-title {
+      font-size: 15px; font-weight: 600; color: var(--text);
+      flex: 1;
+    }
+    .topbar-search {
+      position: relative;
+    }
+    .topbar-search input {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 13px; font-family: inherit;
+      padding: 7px 14px 7px 34px;
+      width: 220px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .topbar-search input::placeholder { color: var(--text3); }
+    .topbar-search input:focus { border-color: var(--accent); }
+    .topbar-search i {
+      position: absolute; left: 10px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3); font-size: 13px;
+    }
+    .topbar-btn {
+      width: 34px; height: 34px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text2); font-size: 15px;
+      cursor: pointer; text-decoration: none;
+      transition: border-color .15s, color .15s;
+    }
+    .topbar-btn:hover { border-color: var(--border2); color: var(--text); }
+    .topbar-btn.primary {
+      background: var(--accent2);
+      border-color: transparent;
+      color: #fff; width: auto; padding: 0 14px;
+      font-size: 13px; font-weight: 500; gap: 6px;
+    }
+    .topbar-btn.primary:hover { background: var(--accent); }
+
+    /* ─── Page content ───────────────────────────────────── */
+    .page-content { padding: 28px; flex: 1; }
+
+    /* ─── Cards ──────────────────────────────────────────── */
+    .card-dark {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, .06);
+    }
+    .card-dark .card-label {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: var(--text3); margin-bottom: 6px;
+    }
+    .card-dark .card-value {
+      font-size: 28px; font-weight: 600;
+      color: var(--text); line-height: 1;
+      font-family: 'DM Mono', monospace;
+    }
+    .card-dark .card-delta {
+      font-size: 12px; margin-top: 6px; display: flex; align-items: center; gap: 4px;
+    }
+    .delta-up { color: var(--green); }
+    .delta-down { color: var(--red); }
+    .card-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+
+    /* ─── Table ──────────────────────────────────────────── */
+    .table-dark-custom {
+      width: 100%; border-collapse: separate; border-spacing: 0;
+      font-size: 13.5px;
+    }
+    .table-dark-custom thead th {
+      background: var(--bg3);
+      color: var(--text3);
+      font-size: 11px; font-weight: 600;
+      letter-spacing: .07em; text-transform: uppercase;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border2);
+    }
+    .table-dark-custom thead th:first-child { border-radius: var(--radius) 0 0 0; }
+    .table-dark-custom thead th:last-child  { border-radius: 0 var(--radius) 0 0; }
+    .table-dark-custom tbody tr {
+      transition: background .12s;
+    }
+    .table-dark-custom tbody tr:hover { background: var(--bg3); }
+    .table-dark-custom tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    /* ─── Badges ─────────────────────────────────────────── */
+    .badge-status {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-status::before {
+      content: ''; width: 5px; height: 5px;
+      border-radius: 50%; background: currentColor;
+    }
+    .badge-new        { background: rgba(53,109,255,.10); color: var(--accent); }
+    .badge-processing { background: rgba(199,130,23,.12); color: var(--amber); }
+    .badge-completed  { background: rgba(23,138,82,.11);  color: var(--green); }
+    .badge-cancelled  { background: rgba(217,45,32,.10);  color: var(--red); }
+    .badge-unpaid     { background: rgba(217,45,32,.09);  color: var(--red); }
+    .badge-partial    { background: rgba(199,130,23,.10); color: var(--amber); }
+    .badge-paid       { background: rgba(23,138,82,.10);  color: var(--green); }
+
+    /* ─── Form controls ──────────────────────────────────── */
+    .form-dark {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 13.5px; font-family: inherit;
+      padding: 9px 14px;
+      outline: none; width: 100%;
+      transition: border-color .2s;
+    }
+    .form-dark:focus { border-color: var(--accent); }
+    .form-dark::placeholder { color: var(--text3); }
+    .form-dark option { background: var(--bg2); }
+    .form-label-dark {
+      font-size: 12px; font-weight: 500;
+      color: var(--text2); margin-bottom: 6px; display: block;
+    }
+
+    /* ─── Btn ────────────────────────────────────────────── */
+    .btn-accent {
+      background: var(--accent2); color: #fff;
+      border: none; border-radius: var(--radius);
+      padding: 9px 18px; font-size: 13.5px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: background .15s, transform .1s;
+    }
+    .btn-accent:hover { background: var(--accent); }
+    .btn-accent:active { transform: scale(.98); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--text2); border-radius: var(--radius);
+      padding: 8px 16px; font-size: 13px; font-family: inherit;
+      cursor: pointer; transition: border-color .15s, color .15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+    .btn-danger {
+      background: rgba(217,45,32,.08);
+      border: 1px solid rgba(217,45,32,.18);
+      color: var(--red); border-radius: var(--radius);
+      padding: 7px 14px; font-size: 12.5px; font-family: inherit;
+      cursor: pointer; transition: background .15s;
+    }
+    .btn-danger:hover { background: rgba(217,45,32,.14); }
+
+    /* ─── Scrollbar ──────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+    /* ─── Toast ──────────────────────────────────────────── */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; }
+    .toast-item {
+      background: var(--bg2); border: 1px solid var(--border2);
+      border-radius: var(--radius); padding: 12px 18px;
+      color: var(--text); font-size: 13px;
+      display: flex; align-items: center; gap: 10px;
+      animation: slideUp .25s ease;
+      min-width: 260px;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, .10);
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Responsive ─────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrap { margin-left: 0; }
+    }
+
+    /* ─── Page-specific overrides from child templates ───── */
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+
+<!-- ─── Sidebar ─────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo d-flex align-items-center gap-2">
+    <div class="logo-mark">S</div>
+    <div>
+      <div class="logo-text">Savdo Tizimi</div>
+      <div class="logo-sub">v1.0</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Asosiy</div>
+    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2"></i> Dashboard
+    </a>
+
+    {% if request.user.is_admin %}
+      <div class="nav-section">Boshqaruv</div>
+      <a href="{% url 'product-list' %}" class="nav-link {% if request.resolver_match.url_name in 'product-list product-create product-edit' %}active{% endif %}">
+        <i class="bi bi-box-seam"></i> Mahsulotlar
+      </a>
+      <a href="{% url 'customer-list' %}" class="nav-link {% if request.resolver_match.url_name in 'customer-list customer-detail customer-create customer-edit' %}active{% endif %}">
+        <i class="bi bi-people"></i> Mijozlar
+      </a>
+      <a href="{% url 'order-list' %}" class="nav-link {% if request.resolver_match.url_name in 'order-list order-detail order-status order-cancel' %}active{% endif %}">
+        <i class="bi bi-receipt"></i> Buyurtmalar
+      </a>
+      <a href="{% url 'order-create' %}" class="nav-link {% if request.resolver_match.url_name == 'order-create' %}active{% endif %}">
+        <i class="bi bi-plus-circle"></i> Yangi buyurtma
+        <span class="nav-badge">Tezkor</span>
+      </a>
+
+      <div class="nav-section">Tahlil</div>
+      <a href="{% url 'reports' %}" class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+        <i class="bi bi-bar-chart-line"></i> Hisobotlar
+      </a>
+
+      <div class="nav-section">Tizim</div>
+      <a href="/admin/" class="nav-link" target="_blank">
+        <i class="bi bi-shield-lock"></i> Admin panel
+        <span class="nav-badge">Root</span>
+      </a>
+      <div class="nav-hint">
+        <strong>Administrator rejimi</strong>
+        Tizim boshqaruvi va operatsion linklar to'liq ochiq.
+      </div>
+    {% elif request.user.is_seller %}
+      <div class="nav-section">Savdo</div>
+      <a href="{% url 'order-create' %}" class="nav-link {% if request.resolver_match.url_name == 'order-create' %}active{% endif %}">
+        <i class="bi bi-plus-circle"></i> Yangi buyurtma
+        <span class="nav-badge">Asosiy</span>
+      </a>
+      <a href="{% url 'order-list' %}" class="nav-link {% if request.resolver_match.url_name in 'order-list order-detail order-status order-cancel' %}active{% endif %}">
+        <i class="bi bi-receipt"></i> Buyurtmalar
+      </a>
+      <a href="{% url 'customer-list' %}" class="nav-link {% if request.resolver_match.url_name in 'customer-list customer-detail customer-create customer-edit' %}active{% endif %}">
+        <i class="bi bi-people"></i> Mijozlar
+      </a>
+      <a href="{% url 'product-list' %}" class="nav-link {% if request.resolver_match.url_name in 'product-list product-create product-edit' %}active{% endif %}">
+        <i class="bi bi-box-seam"></i> Mahsulotlar
+      </a>
+
+      <div class="nav-section">Nazorat</div>
+      <a href="{% url 'reports' %}" class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+        <i class="bi bi-bar-chart-line"></i> Hisobotlar
+      </a>
+      <div class="nav-hint">
+        <strong>Sotuvchi rejimi</strong>
+        Buyurtma yaratish va katalog bilan ishlash uchun tezkor menyu.
+      </div>
+    {% else %}
+      <div class="nav-section">Kuzatuv</div>
+      <a href="{% url 'product-list' %}" class="nav-link {% if request.resolver_match.url_name in 'product-list product-create product-edit' %}active{% endif %}">
+        <i class="bi bi-box-seam"></i> Mahsulotlar
+      </a>
+      <a href="{% url 'customer-list' %}" class="nav-link {% if request.resolver_match.url_name in 'customer-list customer-detail customer-create customer-edit' %}active{% endif %}">
+        <i class="bi bi-people"></i> Mijozlar
+      </a>
+      <a href="{% url 'order-list' %}" class="nav-link {% if request.resolver_match.url_name in 'order-list order-detail order-status order-cancel' %}active{% endif %}">
+        <i class="bi bi-receipt"></i> Buyurtmalar
+      </a>
+      <a href="{% url 'reports' %}" class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+        <i class="bi bi-bar-chart-line"></i> Hisobotlar
+        <span class="nav-badge">Read</span>
+      </a>
+      <div class="nav-hint">
+        <strong>Kuzatuvchi rejimi</strong>
+        Bu profil faqat ko'rish va hisobotlarni kuzatish uchun.
+      </div>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+    <div>
+      <div class="user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+      <div class="user-role">{{ request.user.get_role_display }}</div>
+    </div>
+    <a href="{% url 'logout' %}" class="logout-btn" title="Chiqish">
+      <i class="bi bi-box-arrow-right"></i>
+    </a>
+  </div>
+</aside>
+
+<!-- ─── Main ─────────────────────────────────────────────── -->
+<div class="main-wrap">
+  <header class="topbar">
+    <button class="topbar-btn d-md-none" id="menuToggle">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-search d-none d-lg-block">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Qidirish...">
+    </div>
+    {% block topbar_actions %}{% endblock %}
+  </header>
+
+  <main class="page-content">
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="toast-item mb-2" style="
+          border-left: 3px solid {% if msg.tags == 'success' %}var(--green){% elif msg.tags == 'error' %}var(--red){% else %}var(--accent){% endif %}
+        ">
+          <i class="bi {% if msg.tags == 'success' %}bi-check-circle text-success{% elif msg.tags == 'error' %}bi-x-circle text-danger{% else %}bi-info-circle{% endif %}"></i>
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Sidebar toggle (mobile)
+  document.getElementById('menuToggle')?.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // Toast helper
+  function showToast(msg, type='info') {
+    const icons = { success: 'bi-check-circle', error: 'bi-x-circle', info: 'bi-info-circle' };
+    const colors = { success: 'var(--green)', error: 'var(--red)', info: 'var(--accent)' };
+    const el = document.createElement('div');
+    el.className = 'toast-item';
+    el.style.borderLeft = `3px solid ${colors[type]}`;
+    el.innerHTML = `<i class="bi ${icons[type]}"></i> ${msg}`;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

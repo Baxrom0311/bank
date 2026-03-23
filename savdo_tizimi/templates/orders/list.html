@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Buyurtmalar{% endblock %}
+{% block page_title %}Buyurtmalar{% endblock %}
+{% block nav_orders %}active{% endblock %}
+
+{% block topbar_actions %}
+  {% if user.is_admin or user.is_seller %}
+  <a href="{% url 'order-create' %}" class="topbar-btn primary">
+    <i class="bi bi-plus-lg"></i> Yangi
+  </a>
+  {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+.filter-bar {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 20px; align-items: center;
+}
+{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+  <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Mijoz nomi yoki telefon..." class="form-dark" style="width:220px">
+    <select name="status" class="form-dark" style="width:150px">
+      <option value="">— Holat —</option>
+      <option value="new"        {% if request.GET.status == 'new' %}selected{% endif %}>Yangi</option>
+      <option value="processing" {% if request.GET.status == 'processing' %}selected{% endif %}>Jarayonda</option>
+      <option value="completed"  {% if request.GET.status == 'completed' %}selected{% endif %}>Tugallandi</option>
+      <option value="cancelled"  {% if request.GET.status == 'cancelled' %}selected{% endif %}>Bekor</option>
+    </select>
+    <select name="payment_status" class="form-dark" style="width:160px">
+      <option value="">— To'lov —</option>
+      <option value="unpaid"  {% if request.GET.payment_status == 'unpaid' %}selected{% endif %}>To'lanmagan</option>
+      <option value="partial" {% if request.GET.payment_status == 'partial' %}selected{% endif %}>Qisman</option>
+      <option value="paid"    {% if request.GET.payment_status == 'paid' %}selected{% endif %}>To'liq</option>
+    </select>
+    <button type="submit" class="btn-accent"><i class="bi bi-funnel"></i> Filter</button>
+    {% if request.GET.q or request.GET.status or request.GET.payment_status %}
+      <a href="{% url 'order-list' %}" class="btn-ghost">Tozalash</a>
+    {% endif %}
+  </form>
+  <span style="margin-left:auto;font-size:12px;color:var(--text3)">{{ page_obj.paginator.count }} ta buyurtma</span>
+</div>
+
+<div class="card-dark" style="padding:0;overflow:hidden">
+  <div style="overflow-x:auto">
+    <table class="table-dark-custom">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Mijoz</th>
+          <th>Mahsulotlar</th>
+          <th>Jami summa</th>
+          <th>Holati</th>
+          <th>To'lov</th>
+          <th>Sotuvchi</th>
+          <th>Sana</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in page_obj %}
+        <tr>
+          <td style="font-family:'DM Mono',monospace;color:var(--text3);font-size:12px">#{{ order.id }}</td>
+          <td>
+            <div style="font-weight:500">{{ order.customer.full_name }}</div>
+            <div style="font-size:11px;color:var(--text3)">{{ order.customer.phone }}</div>
+          </td>
+          <td style="color:var(--text2)">{{ order.items.count }} ta</td>
+          <td style="font-family:'DM Mono',monospace;font-weight:500;color:var(--green)">
+            {{ order.total_amount|floatformat:0 }} so'm
+          </td>
+          <td><span class="badge-status badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td><span class="badge-status badge-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span></td>
+          <td style="font-size:12px;color:var(--text2)">{{ order.created_by.get_full_name|default:order.created_by.username|default:"—" }}</td>
+          <td style="font-size:12px;color:var(--text3)">{{ order.created_at|date:"d.m.Y" }}<br>{{ order.created_at|date:"H:i" }}</td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{% url 'order-detail' order.pk %}" style="color:var(--text3)" title="Ko'rish">
+                <i class="bi bi-eye"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" style="text-align:center;color:var(--text3);padding:48px">
+          <i class="bi bi-inbox" style="font-size:24px;display:block;margin-bottom:8px"></i>
+          Buyurtmalar topilmadi
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="d-flex justify-content-center gap-2 p-3" style="border-top:1px solid var(--border)">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="btn-ghost" style="padding:5px 12px">
+        <i class="bi bi-chevron-left"></i>
+      </a>
+    {% endif %}
+    <span style="font-size:13px;color:var(--text2);align-self:center">
+      {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="btn-ghost" style="padding:5px 12px">
+        <i class="bi bi-chevron-right"></i>
+      </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

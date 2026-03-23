@@ -1,0 +1,27 @@
+databases:
+  - name: savdo-tizimi-db
+    plan: free
+    databaseName: savdo_tizimi
+    user: savdo_tizimi
+
+services:
+  - type: web
+    name: savdo-tizimi
+    runtime: python
+    plan: free
+    rootDir: savdo_tizimi
+    buildCommand: ./build.sh
+    preDeployCommand: python manage.py migrate
+    startCommand: python -m gunicorn config.wsgi:application -c gunicorn.conf.py
+    healthCheckPath: /health/
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: savdo-tizimi-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: WEB_CONCURRENCY
+        value: "2"
